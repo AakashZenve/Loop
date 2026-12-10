@@ -1,0 +1,68 @@
+{
+  "title": "Loopiaz Production Overview (300k Scale)",
+  "uid": "loopiaz-prod-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Total Requests / sec",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(rate(http_server_requests_seconds_count{uri!~\"/actuator.*\"}[1m]))" }]
+    },
+    {
+      "id": 2,
+      "title": "API p95 & p99 Latency (seconds)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{uri!~\"/actuator.*\"}[1m])) by (le))", "legendFormat": "p95" },
+        { "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{uri!~\"/actuator.*\"}[1m])) by (le))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "5xx Error Rate (%)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [{ "expr": "100 * sum(rate(http_server_requests_seconds_count{status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 1)" }]
+    },
+    {
+      "id": 4,
+      "title": "JVM Heap Memory Used per Instance",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "expr": "sum(jvm_memory_used_bytes{area=\"heap\"}) by (instance)", "legendFormat": "{{instance}}" }]
+    },
+    {
+      "id": 5,
+      "title": "HikariCP Active & Pending DB Connections",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sum(hikaricp_connections_active) by (instance)", "legendFormat": "active {{instance}}" },
+        { "expr": "sum(hikaricp_connections_pending) by (instance)", "legendFormat": "pending {{instance}}" }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Security Events Rate (Auth / OTP / WAF / Payment)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        { "expr": "sum(rate(loopiaz_security_events_total[1m])) by (event_type)", "legendFormat": "{{event_type}}" }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Critical Security Alerts (5m Increase)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        { "expr": "sum(increase(loopiaz_security_events_total{severity=~\"WARN|CRITICAL\"}[5m])) by (severity)", "legendFormat": "{{severity}}" }
+      ]
+    }
+  ]
+}

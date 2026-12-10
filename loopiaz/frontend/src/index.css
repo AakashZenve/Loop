@@ -1,0 +1,235 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-color: #0066FF;
+  --primary-text: #0066FF;
+  --primary-hover: #0C4EB8;
+  --primary-soft: #E3EEFF;
+  --primary-soft-hover: #D2E4FF;
+  --primary-border: #B8D4FF;
+  --secondary-color: #00B8D9;
+  --secondary-hover: #009AB8;
+  --on-secondary: #0F172A;
+  --background-color: #F4F8FF;
+  --surface-color: rgba(255, 255, 255, 0.78);
+  --surface-elevated: #FFFFFF;
+  --surface-muted: #EAF2FF;
+  --text-color: #1C293D;
+  --text-muted: #46556B;
+  --heading-color: #0F203E;
+  --border-color: rgba(167, 193, 232, 0.72);
+  --border-strong: #92B3E7;
+  --button-gradient: linear-gradient(135deg, #0066FF 0%, #0C4CB8 100%);
+  --card-background: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.68) 100%);
+  --card-border: rgba(255, 255, 255, 0.85);
+  --input-background: rgba(255, 255, 255, 0.88);
+  --accent-color: #173B75;
+  --accent-soft: #E8ECF1;
+  --shadow-color: rgba(0, 102, 255, 0.13);
+  --card-shadow: 0 10px 30px -10px rgba(0, 102, 255, 0.13), 0 2px 10px rgba(15, 23, 42, 0.04);
+  --nav-background: rgba(244, 248, 255, 0.78);
+  --footer-background: linear-gradient(180deg, rgba(250, 252, 255, 1) 0%, #F4F8FF 100%);
+  --banner-background: linear-gradient(135deg, #E1ECFF 0%, #D9F4FA 100%);
+  --glass-blur: blur(14px);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--secondary-color);
+    color: var(--on-secondary);
+  }
+}
+
+/* Smooth 950ms theme transition window without interrupting hover/opacity/transform animations */
+html[data-theme-transition="active"] *,
+html[data-theme-transition="active"] *::before,
+html[data-theme-transition="active"] *::after {
+  transition-property: background-color, border-color, color, box-shadow, fill, stroke !important;
+  transition-duration: 950ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-transition="active"] *,
+  html[data-theme-transition="active"] *::before,
+  html[data-theme-transition="active"] *::after {
+    transition-duration: 0ms !important;
+  }
+}
+
+/* Semantic Theme Component Classes */
+.loopiaz-themed-app {
+  background-color: var(--background-color);
+  background-image:
+    radial-gradient(circle at 12% 8%, var(--primary-soft) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, var(--accent-soft) 0%, transparent 38%);
+  background-attachment: fixed;
+  color: var(--text-color);
+}
+
+.theme-btn-primary {
+  background-color: var(--primary-color);
+  background-image: var(--button-gradient);
+  color: #ffffff;
+  box-shadow: 0 4px 14px -3px var(--shadow-color);
+}
+
+.theme-btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+  filter: brightness(0.95);
+  box-shadow: 0 8px 20px -4px var(--shadow-color);
+}
+
+.theme-btn-secondary {
+  background-color: var(--secondary-color);
+  color: var(--on-secondary);
+  box-shadow: 0 4px 14px -3px var(--shadow-color);
+}
+
+.theme-btn-secondary:hover:not(:disabled) {
+  background-color: var(--secondary-hover);
+}
+
+.theme-btn-accent {
+  background-color: var(--accent-color);
+  color: #ffffff;
+  border: 1px solid var(--secondary-color);
+  box-shadow: 0 4px 12px -3px var(--shadow-color);
+}
+
+.theme-btn-accent:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+/* Global Theme Surface, Card, Input & Typography Mapping across all pages & modals */
+.loopiaz-themed-app main > div:not([style*="background-image"]),
+.loopiaz-themed-app section.bg-white,
+.loopiaz-themed-app main > div.bg-white,
+.loopiaz-themed-app main > section.bg-white {
+  background-color: transparent;
+}
+
+.loopiaz-themed-app button.bg-gray-900,
+.loopiaz-themed-app button.bg-gray-950 {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #ffffff;
+}
+
+.loopiaz-themed-app button.bg-gray-900:hover,
+.loopiaz-themed-app button.bg-gray-950:hover {
+  filter: brightness(1.08);
+}
+
+.loopiaz-themed-app div.bg-white,
+.loopiaz-themed-app table.bg-white,
+.loopiaz-themed-app form.bg-white,
+.loopiaz-themed-app nav.bg-white {
+  background: var(--card-background);
+  backdrop-filter: var(--glass-blur);
+}
+
+.loopiaz-themed-app div.bg-white.rounded-xl,
+.loopiaz-themed-app div.bg-white.rounded-2xl,
+.loopiaz-themed-app div.bg-white.rounded-3xl,
+.loopiaz-themed-app div.bg-white\/95 {
+  background: var(--card-background);
+  border-color: var(--card-border);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+
+.loopiaz-themed-app .bg-gray-50,
+.loopiaz-themed-app .bg-gray-50\/50,
+.loopiaz-themed-app .bg-gray-50\/60,
+.loopiaz-themed-app .bg-gray-50\/70,
+.loopiaz-themed-app .bg-gray-100,
+.loopiaz-themed-app .bg-gray-100\/80,
+.loopiaz-themed-app .bg-gray-100\/90 {
+  background-color: var(--surface-muted);
+}
+
+.loopiaz-themed-app .border-gray-100,
+.loopiaz-themed-app .border-gray-200,
+.loopiaz-themed-app .border-gray-200\/60,
+.loopiaz-themed-app .border-gray-200\/80,
+.loopiaz-themed-app .border-gray-200\/90,
+.loopiaz-themed-app .border-gray-300 {
+  border-color: var(--border-color);
+}
+
+.loopiaz-themed-app .text-gray-950,
+.loopiaz-themed-app .text-gray-900 {
+  color: var(--heading-color);
+}
+
+.loopiaz-themed-app .text-gray-800,
+.loopiaz-themed-app .text-gray-700 {
+  color: var(--text-color);
+}
+
+.loopiaz-themed-app .text-gray-600,
+.loopiaz-themed-app .text-gray-500 {
+  color: var(--text-muted);
+}
+
+.loopiaz-themed-app .bg-blue-50,
+.loopiaz-themed-app .bg-blue-50\/90 {
+  background-color: var(--primary-soft);
+}
+
+.loopiaz-themed-app .border-blue-100,
+.loopiaz-themed-app .border-blue-200,
+.loopiaz-themed-app .border-blue-200\/80 {
+  border-color: var(--primary-border);
+}
+
+.loopiaz-themed-app .text-blue-700,
+.loopiaz-themed-app .text-blue-900 {
+  color: var(--accent-color);
+}
+
+.loopiaz-themed-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.loopiaz-themed-app select,
+.loopiaz-themed-app textarea {
+  background-color: var(--input-background);
+  border-color: var(--border-color);
+  color: var(--text-color);
+}
+
+.loopiaz-themed-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+.loopiaz-themed-app select:focus,
+.loopiaz-themed-app textarea:focus {
+  border-color: var(--primary-color);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary-soft-hover);
+}
+
+/* Preserve crisp dark text on bright buttons over dark hero photography */
+.loopiaz-themed-app button.bg-white {
+  background: var(--surface-elevated);
+  color: var(--heading-color);
+}
+
+.loopiaz-themed-app button.bg-white:hover {
+  background: var(--primary-soft);
+}
+
+/* Custom scrollbar hiding for horizontal carousel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

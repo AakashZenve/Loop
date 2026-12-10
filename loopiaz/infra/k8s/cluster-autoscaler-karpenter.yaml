@@ -1,0 +1,28 @@
+# Karpenter NodePool for Multi-AZ Cluster Node Autoscaling (ap-south-1)
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: loopiaz-compute-pool
+spec:
+  template:
+    spec:
+      requirements:
+        - key: topology.kubernetes.io/zone
+          operator: In
+          values: ["ap-south-1a", "ap-south-1b", "ap-south-1c"]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["on-demand", "spot"]
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: ["c6i.xlarge", "c6i.2xlarge", "m6i.xlarge", "m6i.2xlarge"]
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+  limits:
+    cpu: "200"
+    memory: "400Gi"
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 60s

@@ -1,0 +1,83 @@
+name: Loopiaz Production CI/CD, Security Scan & Rollback Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  secret-and-sast-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan Repository for Hardcoded Secrets (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  backend-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run Backend Unit, Security & Integration Tests
+        working-directory: backend
+        run: ./mvnw test
+      - name: Package Backend JAR
+        working-directory: backend
+        run: ./mvnw package -DskipTests
+      - name: Container Filesystem & Dependency Scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: backend
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+  frontend-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Dependency Vulnerability Audit
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Install & Build Frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+
+  deploy-and-validate:
+    needs: [secret-and-sast-scan, backend-verify, frontend-verify]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rolling Deploy to Kubernetes with Auto-Rollback
+        run: |
+          kubectl apply -f infra/k8s/namespace.yaml
+          kubectl apply -f infra/k8s/configmap.yaml
+          kubectl apply -f infra/k8s/network-policy.yaml
+          kubectl apply -f infra/k8s/backend-deployment.yaml
+          kubectl apply -f infra/k8s/backend-hpa.yaml
+          kubectl apply -f infra/k8s/backend-pdb.yaml
+          kubectl apply -f infra/k8s/frontend-and-ingress.yaml
+          if ! kubectl rollout status deployment/loopiaz-backend -n loopiaz-prod --timeout=300s; then
+            echo "Deployment failed readiness checks — rolling back!"
+            kubectl rollout undo deployment/loopiaz-backend -n loopiaz-prod
+            exit 1
+          fi

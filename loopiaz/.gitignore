@@ -1,0 +1,15 @@
+# Environment secrets (keep local secrets & API keys out of git)
+.env
+backend/.env
+frontend/.env
+*.env.local
+
+# Local runtime databases, private/user uploads, logs, and scratch artifacts
+data/
+uploads/
+uploads-private/
+backend/uploads/
+backend/target/
+frontend/dist/
+frontend/node_modules/
+scratch/

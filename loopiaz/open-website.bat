@@ -1,0 +1,3 @@
+@echo off
+echo Opening Loopiaz in your default browser...
+start index.html

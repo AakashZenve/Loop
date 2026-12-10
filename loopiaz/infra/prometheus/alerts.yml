@@ -1,0 +1,89 @@
+groups:
+  - name: loopiaz-production-alerts
+    rules:
+      - alert: BackendInstanceDown
+        expr: up{job="loopiaz-backend"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend instance {{ $labels.instance }} is down"
+          description: "Prometheus cannot scrape {{ $labels.instance }} for more than 30 seconds."
+
+      - alert: HighApiLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m])) by (le)) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API p95 latency exceeds 500ms"
+          description: "Current p95 latency is {{ $value }}s (target < 0.5s)."
+
+      - alert: HighErrorRate
+        expr: >
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+          /
+          sum(rate(http_server_requests_seconds_count[5m])) > 0.01
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx error rate exceeds 1%"
+          description: "Current 5xx error ratio is {{ $value | humanizePercentage }}."
+
+      - alert: HikariPoolSaturated
+        expr: hikaricp_connections_pending > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database connection pool has pending threads on {{ $labels.instance }}"
+          description: "{{ $value }} threads are waiting for a database connection."
+
+      - alert: HighJvmHeapUsage
+        expr: >
+          sum(jvm_memory_used_bytes{area="heap"}) by (instance)
+          /
+          sum(jvm_memory_max_bytes{area="heap"}) by (instance) > 0.85
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "JVM heap usage above 85% on {{ $labels.instance }}"
+          description: "Heap utilization is {{ $value | humanizePercentage }}."
+
+      - alert: AuthBruteForceSpike
+        expr: sum(increase(loopiaz_security_events_total{event_type=~"AUTH_LOGIN_FAILURE|AUTH_LOCKOUT|AUTH_MFA_FAILURE"}[5m])) > 20
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Authentication brute-force or MFA failure spike detected"
+          description: "{{ $value }} authentication/MFA failure or lockout events recorded in the last 5 minutes."
+
+      - alert: OtpAbuseSpike
+        expr: sum(increase(loopiaz_security_events_total{event_type=~"OTP_RATE_LIMITED|OTP_LOCKOUT|OTP_VERIFY_FAILURE"}[5m])) > 15
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Suspicious OTP abuse / SMS pumping activity detected"
+          description: "{{ $value }} OTP rate-limit, lockout, or verification failures in the last 5 minutes."
+
+      - alert: PaymentOrWebhookTampering
+        expr: sum(increase(loopiaz_security_events_total{event_type=~"PAYMENT_SIGNATURE_INVALID|PAYMENT_WEBHOOK_INVALID|PAYMENT_REPLAY_DETECTED|PAYMENT_AMOUNT_MISMATCH"}[5m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical payment verification or webhook tampering detected"
+          description: "{{ $value }} invalid payment/webhook signatures or replay attempts detected."
+
+      - alert: WafOrAdminUnauthorizedSpike
+        expr: sum(increase(loopiaz_security_events_total{event_type=~"WAF_BLOCKED_REQUEST|ADMIN_ACCESS_DENIED|CSRF_VALIDATION_FAILED|IDOR_ATTEMPT"}[5m])) > 10
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "WAF blocks or unauthorized admin/IDOR probes detected"
+          description: "{{ $value }} WAF, CSRF, IDOR, or unauthorized admin access events in 5 minutes."

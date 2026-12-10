@@ -1,0 +1,20 @@
+apiVersion: k6.io/v1alpha1
+kind: TestRun
+metadata:
+  name: loopiaz-300k-distributed-load
+  namespace: loopiaz-loadtest
+spec:
+  parallelism: 20
+  script:
+    configMap:
+      name: loopiaz-k6-scripts
+      file: distributed-300k-suite.js
+  arguments: "-e BASE_URL=https://staging.loopiaz.com -e TEST_MODE=ramp_300k"
+  runner:
+    resources:
+      requests:
+        cpu: "2000m"
+        memory: "2Gi"
+      limits:
+        cpu: "4000m"
+        memory: "4Gi"
