@@ -1,7 +1,8 @@
 /**
- * Rule-based knowledge base for the Loopiaz Support Genie Chat Bot.
- * Matches user queries to concise answers, navigation actions, or ticket escalation.
+ * Rule-based + preprocessed CSV FAQ knowledge base for the Loopiaz Support Genie Chat Bot.
+ * Uses pre-tokenized entries and IDF weights from chatbot_faq.preprocessed.json.
  */
+import preprocessedFaq from './chatbot_faq.preprocessed.json';
 
 export const QUICK_PROMPTS = [
   'Create my free page',
@@ -10,6 +11,173 @@ export const QUICK_PROMPTS = [
   'Pricing & plans',
   'Login / OTP help',
   'Raise a support ticket',
+];
+
+const STOP_WORDS = new Set([
+  'a', 'an', 'the', 'is', 'are', 'am', 'was', 'were', 'be', 'been', 'being',
+  'do', 'does', 'did', 'can', 'could', 'will', 'would', 'should', 'may', 'might',
+  'i', 'me', 'my', 'you', 'your', 'we', 'our', 'it', 'its', 'this', 'that',
+  'these', 'those', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from',
+  'about', 'into', 'through', 'if', 'or', 'and', 'as', 'there', 'any', 'some',
+  'all', 'what', 'where', 'when', 'why', 'how', 'who', 'which',
+]);
+
+function normalizeWord(word) {
+  let w = word.toLowerCase();
+  if (w === 'site') return 'website';
+  if (w === 'signup') return 'register';
+  if (w === 'signin') return 'login';
+  if (w === 'logout') return 'logout';
+  if (w.endsWith('ly') && w.length > 4) w = w.slice(0, -2);
+  if (w.endsWith('ies') && w.length > 4) return `${w.slice(0, -3)}y`;
+  if (w.endsWith('ing') && w.length > 5) return w.slice(0, -3);
+  if (w.endsWith('ed') && w.length > 4) return w.slice(0, -2);
+  if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0, -1);
+  return w;
+}
+
+function normalizePhrase(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\blog\s+out\b/g, 'logout')
+    .replace(/\blog\s+in\b/g, 'login')
+    .replace(/\bsign\s+in\b/g, 'login')
+    .replace(/\bsign\s+up\b/g, 'register')
+    .replace(/\buser[-\s]+friendly\b/g, 'userfriendly')
+    .replace(/\b24\/7\b/g, '247');
+}
+
+function tokenize(text) {
+  const normalized = normalizePhrase(text);
+  const rawWords = normalized.match(/[a-z0-9]+/g) || [];
+  const tokens = [];
+  for (const raw of rawWords) {
+    const norm = normalizeWord(raw);
+    if (norm && !STOP_WORDS.has(norm)) {
+      tokens.push(norm);
+    }
+  }
+  return tokens;
+}
+
+function buildBigrams(tokens) {
+  const bigrams = new Set();
+  for (let i = 0; i < tokens.length - 1; i += 1) {
+    bigrams.add(`${tokens[i]}_${tokens[i + 1]}`);
+  }
+  return bigrams;
+}
+
+export function tokenizeQuery(rawText) {
+  const normalized = normalizePhrase(rawText);
+  const rawTokens = normalized.match(/[a-z0-9]+/g) || [];
+  const filteredTokens = [];
+  for (const raw of rawTokens) {
+    const norm = normalizeWord(raw);
+    if (norm && !STOP_WORDS.has(norm)) {
+      filteredTokens.push(norm);
+    }
+  }
+  return {
+    rawTokens,
+    filteredTokens,
+    bigrams: Array.from(buildBigrams(filteredTokens)),
+  };
+}
+
+const FAQ_ENTRIES = (preprocessedFaq.entries || []).map((entry) => ({
+  ...entry,
+  tokens: new Set(entry.tokens || []),
+  answerTokens: new Set(entry.answerTokens || []),
+  bigrams: new Set(entry.bigrams || []),
+}));
+
+const TOKEN_IDF = preprocessedFaq.idf || {};
+
+function tokenWeight(token) {
+  return TOKEN_IDF[token] || 2.5;
+}
+
+function matchFaqEntry(rawQuery) {
+  const cleaned = normalizePhrase(rawQuery)
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return null;
+
+  // Support direct question number lookup like "12" or "question 12"
+  const numMatch = cleaned.match(/^(?:q|question)?\s*(\d{1,2})$/);
+  if (numMatch) {
+    const byId = FAQ_ENTRIES.find((e) => e.id === numMatch[1]);
+    if (byId) return { entry: byId, score: 1 };
+  }
+
+  const queryTokens = tokenize(rawQuery);
+  if (queryTokens.length === 0) return null;
+  const querySet = new Set(queryTokens);
+  const queryBigrams = buildBigrams(queryTokens);
+
+  let queryTotalWeight = 0;
+  for (const t of querySet) queryTotalWeight += tokenWeight(t);
+
+  let bestEntry = null;
+  let bestScore = 0;
+
+  for (const entry of FAQ_ENTRIES) {
+    if (entry.normalizedQuestion === cleaned) {
+      return { entry, score: 1 };
+    }
+
+    let qHitWeight = 0;
+    let aHitWeight = 0;
+    let entryTotalWeight = 0;
+
+    const matchedTokens = [];
+    for (const t of entry.tokens) {
+      entryTotalWeight += tokenWeight(t);
+      if (querySet.has(t)) {
+        qHitWeight += tokenWeight(t);
+        matchedTokens.push(t);
+      }
+    }
+
+    for (const t of querySet) {
+      if (!entry.tokens.has(t) && entry.answerTokens.has(t)) {
+        aHitWeight += tokenWeight(t) * 0.35;
+      }
+    }
+
+    if (qHitWeight === 0) continue;
+
+    let bigramBonus = 0;
+    for (const bg of queryBigrams) {
+      if (entry.bigrams.has(bg)) bigramBonus += 0.08;
+    }
+
+    const queryCoverage = Math.min(1, (qHitWeight + aHitWeight) / Math.max(0.001, queryTotalWeight));
+    const faqCoverage = qHitWeight / Math.max(0.001, entryTotalWeight);
+    let score = (2 * queryCoverage * faqCoverage) / Math.max(0.001, queryCoverage + faqCoverage);
+    score = Math.min(1, score + bigramBonus);
+
+    if (entry.normalizedQuestion.includes(cleaned) || cleaned.includes(entry.normalizedQuestion)) {
+      score = Math.max(score, 0.85);
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestEntry = { entry, matchedTokens };
+    }
+  }
+
+  return bestEntry && bestScore >= 0.42
+    ? { entry: bestEntry.entry, matchedTokens: bestEntry.matchedTokens, score: bestScore }
+    : null;
+}
+
+const LOOPIAZ_SPECIFIC_KEYWORDS = [
+  'loopiaz', 'free page', 'portfolio', 'showreel', 'crew', 'cinematographer',
+  'casting', 'audition', 'filmiaz', 'razorpay', 'otp', 'ticket', 'pricing',
+  'plan', 'plans', 'pro', 'studio', 'privacy', 'gdpr', 'consent',
 ];
 
 const BOT_TOPICS = [
@@ -111,28 +279,60 @@ const BOT_TOPICS = [
  */
 export function resolveBotReply(rawQuery, currentUser) {
   const normalized = String(rawQuery || '').trim().toLowerCase();
+  const { rawTokens, filteredTokens, bigrams } = tokenizeQuery(rawQuery);
   if (!normalized) {
     return {
       text: 'How can I help you today? Pick a quick topic or type your question below.',
       actions: [],
       suggestedCategory: 'General Enquiries',
+      tokenization: {
+        rawTokens: [],
+        tokens: [],
+        bigrams: [],
+        matchedTokens: [],
+        source: 'empty',
+      },
+    };
+  }
+
+  const hasLoopiazDomainKeyword = LOOPIAZ_SPECIFIC_KEYWORDS.some((kw) => normalized.includes(kw));
+  const faqMatch = matchFaqEntry(rawQuery);
+
+  if (faqMatch && (!hasLoopiazDomainKeyword || faqMatch.score >= 0.75)) {
+    return {
+      text: faqMatch.entry.answer,
+      actions: [],
+      suggestedCategory: 'General Enquiries',
+      tokenization: {
+        rawTokens,
+        tokens: filteredTokens,
+        bigrams,
+        matchedTokens: faqMatch.matchedTokens || [],
+        source: 'faq',
+        faqId: faqMatch.entry.id,
+        confidence: Math.round(faqMatch.score * 100),
+      },
     };
   }
 
   let bestTopic = null;
   let bestScore = 0;
+  let bestTopicKeywords = [];
 
   for (const topic of BOT_TOPICS) {
     let score = 0;
+    const hits = [];
     for (const kw of topic.keywords) {
       if (normalized.includes(kw)) {
         // Prefer longer/more specific keyword matches over short greetings
         score += kw.length + (topic.id === 'greeting' ? 0 : 3);
+        hits.push(kw);
       }
     }
     if (score > bestScore) {
       bestScore = score;
       bestTopic = topic;
+      bestTopicKeywords = hits;
     }
   }
 
@@ -144,6 +344,31 @@ export function resolveBotReply(rawQuery, currentUser) {
       text: bestTopic.reply,
       actions: filteredActions,
       suggestedCategory: bestTopic.category,
+      tokenization: {
+        rawTokens,
+        tokens: filteredTokens,
+        bigrams,
+        matchedTokens: bestTopicKeywords,
+        source: 'topic',
+        topicId: bestTopic.id,
+      },
+    };
+  }
+
+  if (faqMatch) {
+    return {
+      text: faqMatch.entry.answer,
+      actions: [],
+      suggestedCategory: 'General Enquiries',
+      tokenization: {
+        rawTokens,
+        tokens: filteredTokens,
+        bigrams,
+        matchedTokens: faqMatch.matchedTokens || [],
+        source: 'faq',
+        faqId: faqMatch.entry.id,
+        confidence: Math.round(faqMatch.score * 100),
+      },
     };
   }
 
@@ -159,5 +384,12 @@ export function resolveBotReply(rawQuery, currentUser) {
       },
     ],
     suggestedCategory: 'General Enquiries',
+    tokenization: {
+      rawTokens,
+      tokens: filteredTokens,
+      bigrams,
+      matchedTokens: [],
+      source: 'fallback',
+    },
   };
 }

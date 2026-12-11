@@ -62,6 +62,7 @@ export default function SupportGenieWidget({
   const [messages, setMessages] = useState(() => [buildWelcomeMessage(currentUser)]);
   const [chatInput, setChatInput] = useState('');
   const [botTyping, setBotTyping] = useState(false);
+  const [showTokens, setShowTokens] = useState(true);
 
   // Support Ticket state
   const [name, setName] = useState(currentUser?.name || '');
@@ -189,6 +190,7 @@ export default function SupportGenieWidget({
           sender: 'bot',
           text: reply.text,
           actions: reply.actions || [],
+          tokenization: reply.tokenization || null,
           sourcePrompt: trimmed,
         },
       ]);
@@ -394,20 +396,30 @@ export default function SupportGenieWidget({
           {mode === 'chat' ? (
             <div className="flex-1 min-h-0 flex flex-col">
               <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-medium text-gray-500">
                     Quick topics
                   </span>
-                  {messages.length > 1 && (
+                  <div className="flex items-center gap-2.5">
                     <button
                       type="button"
-                      onClick={handleResetChat}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 hover:text-[var(--primary-text)] transition-colors"
+                      onClick={() => setShowTokens((prev) => !prev)}
+                      className="text-[11px] font-medium text-gray-500 hover:text-[var(--primary-text)] transition-colors"
+                      title="Toggle live query tokenization breakdown"
                     >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Reset</span>
+                      {showTokens ? 'Tokens: On' : 'Tokens: Off'}
                     </button>
-                  )}
+                    {messages.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={handleResetChat}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 hover:text-[var(--primary-text)] transition-colors"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Quick Prompt Chips */}
@@ -456,6 +468,43 @@ export default function SupportGenieWidget({
                         >
                           {msg.text}
                         </div>
+
+                        {!isUser && showTokens && msg.tokenization && msg.tokenization.tokens?.length > 0 && (
+                          <div className="mt-1 flex flex-wrap items-center gap-1 max-w-[90%]">
+                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                              Tokens:
+                            </span>
+                            {msg.tokenization.tokens.map((tok, idx) => {
+                              const isMatched = msg.tokenization.matchedTokens?.includes(tok);
+                              return (
+                                <span
+                                  key={`${msg.id}-tok-${idx}`}
+                                  className="px-1.5 py-0.5 rounded text-[10px] font-mono border"
+                                  style={
+                                    isMatched
+                                      ? {
+                                          backgroundColor: 'rgba(132, 204, 22, 0.14)',
+                                          borderColor: 'rgba(132, 204, 22, 0.45)',
+                                          color: 'var(--text-color)',
+                                        }
+                                      : {
+                                          backgroundColor: 'var(--surface-muted)',
+                                          borderColor: 'var(--border-color)',
+                                          color: 'var(--text-color)',
+                                        }
+                                  }
+                                >
+                                  {tok}
+                                </span>
+                              );
+                            })}
+                            {msg.tokenization.source === 'faq' && msg.tokenization.faqId && (
+                              <span className="text-[10px] font-medium text-gray-400">
+                                · FAQ #{msg.tokenization.faqId} ({msg.tokenization.confidence}%)
+                              </span>
+                            )}
+                          </div>
+                        )}
 
                         {!isUser && Array.isArray(msg.actions) && msg.actions.length > 0 && (
                           <div className="mt-1.5 flex flex-wrap gap-1.5 max-w-[90%]">

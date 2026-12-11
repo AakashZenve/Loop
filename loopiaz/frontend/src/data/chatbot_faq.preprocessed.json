@@ -1,0 +1,1569 @@
+{
+  "source": "src/data/chatbot_faq.csv",
+  "totalEntries": 50,
+  "vocabularySize": 91,
+  "idf": {
+    "247": 4.0264,
+    "thi": 1.9895,
+    "website": 1.1931,
+    "main": 3.5155,
+    "feature": 2.9277,
+    "use": 2.9277,
+    "userfriend": 4.0264,
+    "navigate": 4.0264,
+    "find": 3.5155,
+    "homepage": 3.1791,
+    "return": 4.0264,
+    "menu": 4.0264,
+    "access": 2.7271,
+    "different": 4.0264,
+    "section": 3.5155,
+    "page": 3.1791,
+    "not": 2.7271,
+    "load": 3.5155,
+    "service": 4.0264,
+    "available": 3.1791,
+    "doe": 2.4169,
+    "provide": 3.5155,
+    "interactive": 4.0264,
+    "interface": 4.0264,
+    "mobile": 4.0264,
+    "phone": 4.0264,
+    "support": 4.0264,
+    "desktop": 4.0264,
+    "perform": 4.0264,
+    "multiple": 3.5155,
+    "operation": 4.0264,
+    "dashboard": 4.0264,
+    "view": 4.0264,
+    "information": 2.1805,
+    "without": 4.0264,
+    "register": 4.0264,
+    "s": 4.0264,
+    "submit": 3.5155,
+    "happen": 3.5155,
+    "after": 4.0264,
+    "submitt": 3.5155,
+    "form": 4.0264,
+    "edit": 4.0264,
+    "have": 4.0264,
+    "delete": 3.5155,
+    "entry": 4.0264,
+    "enter": 4.0264,
+    "incorrect": 4.0264,
+    "button": 3.5155,
+    "work": 4.0264,
+    "upload": 4.0264,
+    "file": 4.0264,
+    "search": 4.0264,
+    "specific": 4.0264,
+    "filter": 4.0264,
+    "display": 4.0264,
+    "download": 4.0264,
+    "require": 4.0264,
+    "login": 4.0264,
+    "create": 4.0264,
+    "account": 3.5155,
+    "forget": 4.0264,
+    "password": 4.0264,
+    "change": 4.0264,
+    "detail": 4.0264,
+    "logout": 4.0264,
+    "slow": 4.0264,
+    "see": 4.0264,
+    "blank": 4.0264,
+    "respond": 3.5155,
+    "receiv": 4.0264,
+    "error": 4.0264,
+    "message": 4.0264,
+    "refresh": 4.0264,
+    "visible": 4.0264,
+    "browser": 4.0264,
+    "stop": 4.0264,
+    "stor": 4.0264,
+    "permanent": 4.0264,
+    "another": 4.0264,
+    "computer": 4.0264,
+    "ask": 3.5155,
+    "chatbot": 2.9277,
+    "guide": 4.0264,
+    "question": 3.5155,
+    "one": 4.0264,
+    "conversation": 4.0264,
+    "understand": 4.0264,
+    "solve": 4.0264,
+    "technical": 4.0264,
+    "issue": 4.0264
+  },
+  "entries": [
+    {
+      "id": "1",
+      "category": "General",
+      "question": "What is this website about?",
+      "answer": "This website is designed to provide users with access to its available services, features, and information through a user-friendly interface.",
+      "normalizedQuestion": "what is this website about",
+      "tokens": [
+        "thi",
+        "website"
+      ],
+      "answerTokens": [
+        "thi",
+        "website",
+        "design",
+        "provide",
+        "user",
+        "access",
+        "available",
+        "service",
+        "feature",
+        "information",
+        "userfriend",
+        "interface"
+      ],
+      "bigrams": [
+        "thi_website"
+      ]
+    },
+    {
+      "id": "2",
+      "category": "General",
+      "question": "What are the main features of this website?",
+      "answer": "The website provides different sections and functionalities that help users explore information, access services, and perform available operations.",
+      "normalizedQuestion": "what are the main features of this website",
+      "tokens": [
+        "main",
+        "feature",
+        "thi",
+        "website"
+      ],
+      "answerTokens": [
+        "website",
+        "provide",
+        "different",
+        "section",
+        "functionality",
+        "help",
+        "user",
+        "explore",
+        "information",
+        "access",
+        "service",
+        "perform",
+        "available",
+        "operation"
+      ],
+      "bigrams": [
+        "main_feature",
+        "feature_thi",
+        "thi_website"
+      ]
+    },
+    {
+      "id": "3",
+      "category": "General",
+      "question": "Who can use this website?",
+      "answer": "Anyone who has access to the website can explore its publicly available pages and features. Some functionalities may require user authentication.",
+      "normalizedQuestion": "who can use this website",
+      "tokens": [
+        "use",
+        "thi",
+        "website"
+      ],
+      "answerTokens": [
+        "anyone",
+        "has",
+        "access",
+        "website",
+        "explore",
+        "public",
+        "available",
+        "page",
+        "feature",
+        "functionality",
+        "require",
+        "user",
+        "authentication"
+      ],
+      "bigrams": [
+        "use_thi",
+        "thi_website"
+      ]
+    },
+    {
+      "id": "4",
+      "category": "General",
+      "question": "Is this website user-friendly?",
+      "answer": "Yes. The website is designed with an organized interface and navigation structure to help users access different sections easily.",
+      "normalizedQuestion": "is this website userfriendly",
+      "tokens": [
+        "thi",
+        "website",
+        "userfriend"
+      ],
+      "answerTokens": [
+        "yes",
+        "website",
+        "design",
+        "organiz",
+        "interface",
+        "navigation",
+        "structure",
+        "help",
+        "user",
+        "access",
+        "different",
+        "section",
+        "easi"
+      ],
+      "bigrams": [
+        "thi_website",
+        "website_userfriend"
+      ]
+    },
+    {
+      "id": "5",
+      "category": "General",
+      "question": "How can I navigate through the website?",
+      "answer": "You can use the navigation menu and available buttons to move between different pages and sections.",
+      "normalizedQuestion": "how can i navigate through the website",
+      "tokens": [
+        "navigate",
+        "website"
+      ],
+      "answerTokens": [
+        "use",
+        "navigation",
+        "menu",
+        "available",
+        "button",
+        "move",
+        "between",
+        "different",
+        "page",
+        "section"
+      ],
+      "bigrams": [
+        "navigate_website"
+      ]
+    },
+    {
+      "id": "6",
+      "category": "Website navigation",
+      "question": "Where can I find the homepage?",
+      "answer": "You can access the homepage by opening the website's main URL.",
+      "normalizedQuestion": "where can i find the homepage",
+      "tokens": [
+        "find",
+        "homepage"
+      ],
+      "answerTokens": [
+        "access",
+        "homepage",
+        "open",
+        "website",
+        "s",
+        "main",
+        "url"
+      ],
+      "bigrams": [
+        "find_homepage"
+      ]
+    },
+    {
+      "id": "7",
+      "category": "Website navigation",
+      "question": "How can I return to the homepage?",
+      "answer": "Click the website logo or select the Home option in the navigation menu, if available.",
+      "normalizedQuestion": "how can i return to the homepage",
+      "tokens": [
+        "return",
+        "homepage"
+      ],
+      "answerTokens": [
+        "click",
+        "website",
+        "logo",
+        "select",
+        "home",
+        "option",
+        "navigation",
+        "menu",
+        "available"
+      ],
+      "bigrams": [
+        "return_homepage"
+      ]
+    },
+    {
+      "id": "8",
+      "category": "Website navigation",
+      "question": "Where can I find the main menu?",
+      "answer": "The main menu is available in the website's navigation area.",
+      "normalizedQuestion": "where can i find the main menu",
+      "tokens": [
+        "find",
+        "main",
+        "menu"
+      ],
+      "answerTokens": [
+        "main",
+        "menu",
+        "available",
+        "website",
+        "s",
+        "navigation",
+        "area"
+      ],
+      "bigrams": [
+        "find_main",
+        "main_menu"
+      ]
+    },
+    {
+      "id": "9",
+      "category": "Website navigation",
+      "question": "How can I access different sections?",
+      "answer": "Select the relevant menu item or navigation link to open the required section.",
+      "normalizedQuestion": "how can i access different sections",
+      "tokens": [
+        "access",
+        "different",
+        "section"
+      ],
+      "answerTokens": [
+        "select",
+        "relevant",
+        "menu",
+        "item",
+        "navigation",
+        "link",
+        "open",
+        "requir",
+        "section"
+      ],
+      "bigrams": [
+        "access_different",
+        "different_section"
+      ]
+    },
+    {
+      "id": "10",
+      "category": "Website navigation",
+      "question": "What should I do if a page is not loading?",
+      "answer": "Check your internet or local server connection, refresh the page, and try accessing it again.",
+      "normalizedQuestion": "what should i do if a page is not loading",
+      "tokens": [
+        "page",
+        "not",
+        "load"
+      ],
+      "answerTokens": [
+        "check",
+        "internet",
+        "local",
+        "server",
+        "connection",
+        "refresh",
+        "page",
+        "try",
+        "access",
+        "again"
+      ],
+      "bigrams": [
+        "page_not",
+        "not_load"
+      ]
+    },
+    {
+      "id": "11",
+      "category": "Features and functionalities",
+      "question": "What services are available on this website?",
+      "answer": "The website provides the services and functionalities displayed in its respective sections. Explore the main menu to see the available options.",
+      "normalizedQuestion": "what services are available on this website",
+      "tokens": [
+        "service",
+        "available",
+        "thi",
+        "website"
+      ],
+      "answerTokens": [
+        "website",
+        "provide",
+        "service",
+        "functionality",
+        "display",
+        "respective",
+        "section",
+        "explore",
+        "main",
+        "menu",
+        "see",
+        "available",
+        "option"
+      ],
+      "bigrams": [
+        "service_available",
+        "available_thi",
+        "thi_website"
+      ]
+    },
+    {
+      "id": "12",
+      "category": "Features and functionalities",
+      "question": "How do I use the features available on the website?",
+      "answer": "Navigate to the relevant section and follow the instructions or controls displayed on the page.",
+      "normalizedQuestion": "how do i use the features available on the website",
+      "tokens": [
+        "use",
+        "feature",
+        "available",
+        "website"
+      ],
+      "answerTokens": [
+        "navigate",
+        "relevant",
+        "section",
+        "follow",
+        "instruction",
+        "control",
+        "display",
+        "page"
+      ],
+      "bigrams": [
+        "use_feature",
+        "feature_available",
+        "available_website"
+      ]
+    },
+    {
+      "id": "13",
+      "category": "Features and functionalities",
+      "question": "Can I access all website features from the homepage?",
+      "answer": "The homepage provides access to the main sections. You may need to navigate to individual pages to use specific features.",
+      "normalizedQuestion": "can i access all website features from the homepage",
+      "tokens": [
+        "access",
+        "website",
+        "feature",
+        "homepage"
+      ],
+      "answerTokens": [
+        "homepage",
+        "provide",
+        "access",
+        "main",
+        "section",
+        "need",
+        "navigate",
+        "individual",
+        "page",
+        "use",
+        "specific",
+        "feature"
+      ],
+      "bigrams": [
+        "access_website",
+        "website_feature",
+        "feature_homepage"
+      ]
+    },
+    {
+      "id": "14",
+      "category": "Features and functionalities",
+      "question": "Does the website provide an interactive interface?",
+      "answer": "The website offers interactive elements such as navigation links, buttons, and other controls wherever implemented.",
+      "normalizedQuestion": "does the website provide an interactive interface",
+      "tokens": [
+        "doe",
+        "website",
+        "provide",
+        "interactive",
+        "interface"
+      ],
+      "answerTokens": [
+        "website",
+        "offer",
+        "interactive",
+        "element",
+        "such",
+        "navigation",
+        "link",
+        "button",
+        "other",
+        "control",
+        "wherever",
+        "implement"
+      ],
+      "bigrams": [
+        "doe_website",
+        "website_provide",
+        "provide_interactive",
+        "interactive_interface"
+      ]
+    },
+    {
+      "id": "15",
+      "category": "Features and functionalities",
+      "question": "Can I use this website on my mobile phone?",
+      "answer": "You can access the website through a mobile browser. The experience depends on whether the website's layout supports responsive design.",
+      "normalizedQuestion": "can i use this website on my mobile phone",
+      "tokens": [
+        "use",
+        "thi",
+        "website",
+        "mobile",
+        "phone"
+      ],
+      "answerTokens": [
+        "access",
+        "website",
+        "mobile",
+        "browser",
+        "experience",
+        "depend",
+        "whether",
+        "s",
+        "layout",
+        "support",
+        "responsive",
+        "design"
+      ],
+      "bigrams": [
+        "use_thi",
+        "thi_website",
+        "website_mobile",
+        "mobile_phone"
+      ]
+    },
+    {
+      "id": "16",
+      "category": "Features and functionalities",
+      "question": "Does the website support desktop access?",
+      "answer": "Yes. You can access the website through a supported desktop browser.",
+      "normalizedQuestion": "does the website support desktop access",
+      "tokens": [
+        "doe",
+        "website",
+        "support",
+        "desktop",
+        "access"
+      ],
+      "answerTokens": [
+        "yes",
+        "access",
+        "website",
+        "support",
+        "desktop",
+        "browser"
+      ],
+      "bigrams": [
+        "doe_website",
+        "website_support",
+        "support_desktop",
+        "desktop_access"
+      ]
+    },
+    {
+      "id": "17",
+      "category": "Features and functionalities",
+      "question": "Can I perform multiple operations on the website?",
+      "answer": "You can perform the operations supported by the website through its available pages and features.",
+      "normalizedQuestion": "can i perform multiple operations on the website",
+      "tokens": [
+        "perform",
+        "multiple",
+        "operation",
+        "website"
+      ],
+      "answerTokens": [
+        "perform",
+        "operation",
+        "support",
+        "website",
+        "available",
+        "page",
+        "feature"
+      ],
+      "bigrams": [
+        "perform_multiple",
+        "multiple_operation",
+        "operation_website"
+      ]
+    },
+    {
+      "id": "18",
+      "category": "Features and functionalities",
+      "question": "Does the website provide any dashboard?",
+      "answer": "If a dashboard is available, you can access it through the corresponding navigation option.",
+      "normalizedQuestion": "does the website provide any dashboard",
+      "tokens": [
+        "doe",
+        "website",
+        "provide",
+        "dashboard"
+      ],
+      "answerTokens": [
+        "dashboard",
+        "available",
+        "access",
+        "correspond",
+        "navigation",
+        "option"
+      ],
+      "bigrams": [
+        "doe_website",
+        "website_provide",
+        "provide_dashboard"
+      ]
+    },
+    {
+      "id": "19",
+      "category": "Features and functionalities",
+      "question": "Can I view information without registering?",
+      "answer": "Publicly accessible information can generally be viewed without registration. Restricted features may require authentication.",
+      "normalizedQuestion": "can i view information without registering",
+      "tokens": [
+        "view",
+        "information",
+        "without",
+        "register"
+      ],
+      "answerTokens": [
+        "public",
+        "accessible",
+        "information",
+        "general",
+        "view",
+        "without",
+        "registration",
+        "restrict",
+        "feature",
+        "require",
+        "authentication"
+      ],
+      "bigrams": [
+        "view_information",
+        "information_without",
+        "without_register"
+      ]
+    },
+    {
+      "id": "20",
+      "category": "Features and functionalities",
+      "question": "Are the website's features available 24/7?",
+      "answer": "Website availability depends on server operation and maintenance. For a locally hosted application, the development server must be running.",
+      "normalizedQuestion": "are the website s features available 247",
+      "tokens": [
+        "website",
+        "s",
+        "feature",
+        "available",
+        "247"
+      ],
+      "answerTokens": [
+        "website",
+        "availability",
+        "depend",
+        "server",
+        "operation",
+        "maintenance",
+        "local",
+        "host",
+        "application",
+        "development",
+        "must",
+        "runn"
+      ],
+      "bigrams": [
+        "website_s",
+        "s_feature",
+        "feature_available",
+        "available_247"
+      ]
+    },
+    {
+      "id": "21",
+      "category": "User interaction and operations",
+      "question": "How do I submit information on the website?",
+      "answer": "Navigate to the relevant form, enter the requested information, and click the Submit button.",
+      "normalizedQuestion": "how do i submit information on the website",
+      "tokens": [
+        "submit",
+        "information",
+        "website"
+      ],
+      "answerTokens": [
+        "navigate",
+        "relevant",
+        "form",
+        "enter",
+        "request",
+        "information",
+        "click",
+        "submit",
+        "button"
+      ],
+      "bigrams": [
+        "submit_information",
+        "information_website"
+      ]
+    },
+    {
+      "id": "22",
+      "category": "User interaction and operations",
+      "question": "What happens after submitting a form?",
+      "answer": "The website processes the submitted information according to its implemented functionality and may display a confirmation or result.",
+      "normalizedQuestion": "what happens after submitting a form",
+      "tokens": [
+        "happen",
+        "after",
+        "submitt",
+        "form"
+      ],
+      "answerTokens": [
+        "website",
+        "processe",
+        "submitt",
+        "information",
+        "accord",
+        "implement",
+        "functionality",
+        "display",
+        "confirmation",
+        "result"
+      ],
+      "bigrams": [
+        "happen_after",
+        "after_submitt",
+        "submitt_form"
+      ]
+    },
+    {
+      "id": "23",
+      "category": "User interaction and operations",
+      "question": "Can I edit the information I have submitted?",
+      "answer": "Editing depends on the functionality provided by the website. Check whether an Edit option is available.",
+      "normalizedQuestion": "can i edit the information i have submitted",
+      "tokens": [
+        "edit",
+        "information",
+        "have",
+        "submitt"
+      ],
+      "answerTokens": [
+        "edit",
+        "depend",
+        "functionality",
+        "provid",
+        "website",
+        "check",
+        "whether",
+        "option",
+        "available"
+      ],
+      "bigrams": [
+        "edit_information",
+        "information_have",
+        "have_submitt"
+      ]
+    },
+    {
+      "id": "24",
+      "category": "User interaction and operations",
+      "question": "How do I delete an entry?",
+      "answer": "If deletion is supported, locate the relevant entry and select its Delete option.",
+      "normalizedQuestion": "how do i delete an entry",
+      "tokens": [
+        "delete",
+        "entry"
+      ],
+      "answerTokens": [
+        "deletion",
+        "support",
+        "locate",
+        "relevant",
+        "entry",
+        "select",
+        "delete",
+        "option"
+      ],
+      "bigrams": [
+        "delete_entry"
+      ]
+    },
+    {
+      "id": "25",
+      "category": "User interaction and operations",
+      "question": "What should I do if I enter incorrect information?",
+      "answer": "Review the entered information and correct the relevant fields before submitting the form.",
+      "normalizedQuestion": "what should i do if i enter incorrect information",
+      "tokens": [
+        "enter",
+        "incorrect",
+        "information"
+      ],
+      "answerTokens": [
+        "review",
+        "enter",
+        "information",
+        "correct",
+        "relevant",
+        "field",
+        "before",
+        "submitt",
+        "form"
+      ],
+      "bigrams": [
+        "enter_incorrect",
+        "incorrect_information"
+      ]
+    },
+    {
+      "id": "26",
+      "category": "User interaction and operations",
+      "question": "Why is the Submit button not working?",
+      "answer": "Check whether all mandatory fields are completed and whether the required input format is correct. If the problem continues, refresh the page.",
+      "normalizedQuestion": "why is the submit button not working",
+      "tokens": [
+        "submit",
+        "button",
+        "not",
+        "work"
+      ],
+      "answerTokens": [
+        "check",
+        "whether",
+        "mandatory",
+        "field",
+        "complet",
+        "requir",
+        "input",
+        "format",
+        "correct",
+        "problem",
+        "continue",
+        "refresh",
+        "page"
+      ],
+      "bigrams": [
+        "submit_button",
+        "button_not",
+        "not_work"
+      ]
+    },
+    {
+      "id": "27",
+      "category": "User interaction and operations",
+      "question": "Can I upload files to the website?",
+      "answer": "File uploads are possible only if the website provides an upload feature. Use the designated upload option if available.",
+      "normalizedQuestion": "can i upload files to the website",
+      "tokens": [
+        "upload",
+        "file",
+        "website"
+      ],
+      "answerTokens": [
+        "file",
+        "upload",
+        "possible",
+        "only",
+        "website",
+        "provide",
+        "feature",
+        "use",
+        "designat",
+        "option",
+        "available"
+      ],
+      "bigrams": [
+        "upload_file",
+        "file_website"
+      ]
+    },
+    {
+      "id": "28",
+      "category": "User interaction and operations",
+      "question": "How can I search for specific information?",
+      "answer": "If a search feature is available, enter a relevant keyword in the search field and view the matching results.",
+      "normalizedQuestion": "how can i search for specific information",
+      "tokens": [
+        "search",
+        "specific",
+        "information"
+      ],
+      "answerTokens": [
+        "search",
+        "feature",
+        "available",
+        "enter",
+        "relevant",
+        "keyword",
+        "field",
+        "view",
+        "match",
+        "result"
+      ],
+      "bigrams": [
+        "search_specific",
+        "specific_information"
+      ]
+    },
+    {
+      "id": "29",
+      "category": "User interaction and operations",
+      "question": "Can I filter the displayed information?",
+      "answer": "If filters are implemented, you can use the available filtering options to narrow down the displayed results.",
+      "normalizedQuestion": "can i filter the displayed information",
+      "tokens": [
+        "filter",
+        "display",
+        "information"
+      ],
+      "answerTokens": [
+        "filter",
+        "implement",
+        "use",
+        "available",
+        "option",
+        "narrow",
+        "down",
+        "display",
+        "result"
+      ],
+      "bigrams": [
+        "filter_display",
+        "display_information"
+      ]
+    },
+    {
+      "id": "30",
+      "category": "User interaction and operations",
+      "question": "How can I download information from the website?",
+      "answer": "If downloading is supported, use the Download or Export option provided in the relevant section.",
+      "normalizedQuestion": "how can i download information from the website",
+      "tokens": [
+        "download",
+        "information",
+        "website"
+      ],
+      "answerTokens": [
+        "download",
+        "support",
+        "use",
+        "export",
+        "option",
+        "provid",
+        "relevant",
+        "section"
+      ],
+      "bigrams": [
+        "download_information",
+        "information_website"
+      ]
+    },
+    {
+      "id": "31",
+      "category": "Account and accessibility",
+      "question": "Does this website require login?",
+      "answer": "Login is required only for features that are restricted to authenticated users. Public sections may be accessible without logging in.",
+      "normalizedQuestion": "does this website require login",
+      "tokens": [
+        "doe",
+        "thi",
+        "website",
+        "require",
+        "login"
+      ],
+      "answerTokens": [
+        "login",
+        "requir",
+        "only",
+        "feature",
+        "restrict",
+        "authenticat",
+        "user",
+        "public",
+        "section",
+        "accessible",
+        "without",
+        "logg"
+      ],
+      "bigrams": [
+        "doe_thi",
+        "thi_website",
+        "website_require",
+        "require_login"
+      ]
+    },
+    {
+      "id": "32",
+      "category": "Account and accessibility",
+      "question": "How can I create an account?",
+      "answer": "If registration is supported, open the Sign Up or Register page and complete the required details.",
+      "normalizedQuestion": "how can i create an account",
+      "tokens": [
+        "create",
+        "account"
+      ],
+      "answerTokens": [
+        "registration",
+        "support",
+        "open",
+        "register",
+        "page",
+        "complete",
+        "requir",
+        "detail"
+      ],
+      "bigrams": [
+        "create_account"
+      ]
+    },
+    {
+      "id": "33",
+      "category": "Account and accessibility",
+      "question": "What should I do if I forget my password?",
+      "answer": "Use the Forgot Password option, if available, to initiate the password recovery process.",
+      "normalizedQuestion": "what should i do if i forget my password",
+      "tokens": [
+        "forget",
+        "password"
+      ],
+      "answerTokens": [
+        "use",
+        "forgot",
+        "password",
+        "option",
+        "available",
+        "initiate",
+        "recovery",
+        "process"
+      ],
+      "bigrams": [
+        "forget_password"
+      ]
+    },
+    {
+      "id": "34",
+      "category": "Account and accessibility",
+      "question": "Can I change my account details?",
+      "answer": "If profile management is available, navigate to your profile settings and update the permitted information.",
+      "normalizedQuestion": "can i change my account details",
+      "tokens": [
+        "change",
+        "account",
+        "detail"
+      ],
+      "answerTokens": [
+        "profile",
+        "management",
+        "available",
+        "navigate",
+        "setting",
+        "update",
+        "permitt",
+        "information"
+      ],
+      "bigrams": [
+        "change_account",
+        "account_detail"
+      ]
+    },
+    {
+      "id": "35",
+      "category": "Account and accessibility",
+      "question": "How can I log out of the website?",
+      "answer": "If authentication is implemented, select the Logout option from your account menu.",
+      "normalizedQuestion": "how can i logout of the website",
+      "tokens": [
+        "logout",
+        "website"
+      ],
+      "answerTokens": [
+        "authentication",
+        "implement",
+        "select",
+        "logout",
+        "option",
+        "account",
+        "menu"
+      ],
+      "bigrams": [
+        "logout_website"
+      ]
+    },
+    {
+      "id": "36",
+      "category": "Troubleshooting and FAQs",
+      "question": "Why is the website loading slowly?",
+      "answer": "Slow loading may be caused by network issues, large files, server performance, or browser problems. Try refreshing the page.",
+      "normalizedQuestion": "why is the website loading slowly",
+      "tokens": [
+        "website",
+        "load",
+        "slow"
+      ],
+      "answerTokens": [
+        "slow",
+        "load",
+        "caus",
+        "network",
+        "issue",
+        "large",
+        "file",
+        "server",
+        "performance",
+        "browser",
+        "problem",
+        "try",
+        "refresh",
+        "page"
+      ],
+      "bigrams": [
+        "website_load",
+        "load_slow"
+      ]
+    },
+    {
+      "id": "37",
+      "category": "Troubleshooting and FAQs",
+      "question": "Why am I seeing a blank page?",
+      "answer": "A blank page may indicate a frontend error, failed API request, or server issue. Check the browser console and server logs for details.",
+      "normalizedQuestion": "why am i seeing a blank page",
+      "tokens": [
+        "see",
+        "blank",
+        "page"
+      ],
+      "answerTokens": [
+        "blank",
+        "page",
+        "indicate",
+        "frontend",
+        "error",
+        "fail",
+        "api",
+        "request",
+        "server",
+        "issue",
+        "check",
+        "browser",
+        "console",
+        "log",
+        "detail"
+      ],
+      "bigrams": [
+        "see_blank",
+        "blank_page"
+      ]
+    },
+    {
+      "id": "38",
+      "category": "Troubleshooting and FAQs",
+      "question": "What should I do if a button does not respond?",
+      "answer": "Refresh the page and try again. If the problem continues, the button's functionality may need technical investigation.",
+      "normalizedQuestion": "what should i do if a button does not respond",
+      "tokens": [
+        "button",
+        "doe",
+        "not",
+        "respond"
+      ],
+      "answerTokens": [
+        "refresh",
+        "page",
+        "try",
+        "again",
+        "problem",
+        "continue",
+        "button",
+        "s",
+        "functionality",
+        "need",
+        "technical",
+        "investigation"
+      ],
+      "bigrams": [
+        "button_doe",
+        "doe_not",
+        "not_respond"
+      ]
+    },
+    {
+      "id": "39",
+      "category": "Troubleshooting and FAQs",
+      "question": "Why am I receiving an error message?",
+      "answer": "Error messages may occur due to invalid inputs, unavailable services, connectivity problems, or application errors.",
+      "normalizedQuestion": "why am i receiving an error message",
+      "tokens": [
+        "receiv",
+        "error",
+        "message"
+      ],
+      "answerTokens": [
+        "error",
+        "message",
+        "occur",
+        "due",
+        "invalid",
+        "input",
+        "unavailable",
+        "service",
+        "connectivity",
+        "problem",
+        "application"
+      ],
+      "bigrams": [
+        "receiv_error",
+        "error_message"
+      ]
+    },
+    {
+      "id": "40",
+      "category": "Troubleshooting and FAQs",
+      "question": "Does refreshing the page delete my information?",
+      "answer": "Refreshing generally reloads the current page. However, unsaved form data or temporary information may be lost.",
+      "normalizedQuestion": "does refreshing the page delete my information",
+      "tokens": [
+        "doe",
+        "refresh",
+        "page",
+        "delete",
+        "information"
+      ],
+      "answerTokens": [
+        "refresh",
+        "general",
+        "reload",
+        "current",
+        "page",
+        "however",
+        "unsav",
+        "form",
+        "data",
+        "temporary",
+        "information",
+        "lost"
+      ],
+      "bigrams": [
+        "doe_refresh",
+        "refresh_page",
+        "page_delete",
+        "delete_information"
+      ]
+    },
+    {
+      "id": "41",
+      "category": "Troubleshooting and FAQs",
+      "question": "Why are some sections not visible?",
+      "answer": "Some sections may be hidden based on user permissions, screen size, navigation settings, or application functionality.",
+      "normalizedQuestion": "why are some sections not visible",
+      "tokens": [
+        "section",
+        "not",
+        "visible"
+      ],
+      "answerTokens": [
+        "section",
+        "hidden",
+        "bas",
+        "user",
+        "permission",
+        "screen",
+        "size",
+        "navigation",
+        "setting",
+        "application",
+        "functionality"
+      ],
+      "bigrams": [
+        "section_not",
+        "not_visible"
+      ]
+    },
+    {
+      "id": "42",
+      "category": "Troubleshooting and FAQs",
+      "question": "Which browsers can I use to access this website?",
+      "answer": "You can try modern browsers such as Google Chrome, Microsoft Edge, Firefox, or Safari.",
+      "normalizedQuestion": "which browsers can i use to access this website",
+      "tokens": [
+        "browser",
+        "use",
+        "access",
+        "thi",
+        "website"
+      ],
+      "answerTokens": [
+        "try",
+        "modern",
+        "browser",
+        "such",
+        "google",
+        "chrome",
+        "microsoft",
+        "edge",
+        "firefox",
+        "safari"
+      ],
+      "bigrams": [
+        "browser_use",
+        "use_access",
+        "access_thi",
+        "thi_website"
+      ]
+    },
+    {
+      "id": "43",
+      "category": "Troubleshooting and FAQs",
+      "question": "What should I do if the website stops responding?",
+      "answer": "Refresh the browser, check whether the application server is running, and try again.",
+      "normalizedQuestion": "what should i do if the website stops responding",
+      "tokens": [
+        "website",
+        "stop",
+        "respond"
+      ],
+      "answerTokens": [
+        "refresh",
+        "browser",
+        "check",
+        "whether",
+        "application",
+        "server",
+        "runn",
+        "try",
+        "again"
+      ],
+      "bigrams": [
+        "website_stop",
+        "stop_respond"
+      ]
+    },
+    {
+      "id": "44",
+      "category": "Troubleshooting and FAQs",
+      "question": "Is my information stored permanently?",
+      "answer": "Information storage depends on the website's backend and database implementation. Check the relevant data-management functionality.",
+      "normalizedQuestion": "is my information stored permanently",
+      "tokens": [
+        "information",
+        "stor",
+        "permanent"
+      ],
+      "answerTokens": [
+        "information",
+        "storage",
+        "depend",
+        "website",
+        "s",
+        "backend",
+        "database",
+        "implementation",
+        "check",
+        "relevant",
+        "data",
+        "management",
+        "functionality"
+      ],
+      "bigrams": [
+        "information_stor",
+        "stor_permanent"
+      ]
+    },
+    {
+      "id": "45",
+      "category": "Troubleshooting and FAQs",
+      "question": "Can I access the website from another computer?",
+      "answer": "Yes, if the application is deployed on a publicly or internally accessible server. A localhost URL is accessible only from the machine hosting it.",
+      "normalizedQuestion": "can i access the website from another computer",
+      "tokens": [
+        "access",
+        "website",
+        "another",
+        "computer"
+      ],
+      "answerTokens": [
+        "yes",
+        "application",
+        "deploy",
+        "public",
+        "internal",
+        "accessible",
+        "server",
+        "localhost",
+        "url",
+        "only",
+        "machine",
+        "host"
+      ],
+      "bigrams": [
+        "access_website",
+        "website_another",
+        "another_computer"
+      ]
+    },
+    {
+      "id": "46",
+      "category": "Chatbot-related questions",
+      "question": "What can I ask this chatbot?",
+      "answer": "You can ask questions about the website's purpose, available features, navigation, services, and supported operations.",
+      "normalizedQuestion": "what can i ask this chatbot",
+      "tokens": [
+        "ask",
+        "thi",
+        "chatbot"
+      ],
+      "answerTokens": [
+        "ask",
+        "question",
+        "website",
+        "s",
+        "purpose",
+        "available",
+        "feature",
+        "navigation",
+        "service",
+        "support",
+        "operation"
+      ],
+      "bigrams": [
+        "ask_thi",
+        "thi_chatbot"
+      ]
+    },
+    {
+      "id": "47",
+      "category": "Chatbot-related questions",
+      "question": "Can this chatbot guide me through the website?",
+      "answer": "Yes. The chatbot can explain how to navigate the website and use its implemented features.",
+      "normalizedQuestion": "can this chatbot guide me through the website",
+      "tokens": [
+        "thi",
+        "chatbot",
+        "guide",
+        "website"
+      ],
+      "answerTokens": [
+        "yes",
+        "chatbot",
+        "explain",
+        "navigate",
+        "website",
+        "use",
+        "implement",
+        "feature"
+      ],
+      "bigrams": [
+        "thi_chatbot",
+        "chatbot_guide",
+        "guide_website"
+      ]
+    },
+    {
+      "id": "48",
+      "category": "Chatbot-related questions",
+      "question": "Can I ask multiple questions in one conversation?",
+      "answer": "Yes. You can ask follow-up questions to get additional information about the website.",
+      "normalizedQuestion": "can i ask multiple questions in one conversation",
+      "tokens": [
+        "ask",
+        "multiple",
+        "question",
+        "one",
+        "conversation"
+      ],
+      "answerTokens": [
+        "yes",
+        "ask",
+        "follow",
+        "up",
+        "question",
+        "get",
+        "additional",
+        "information",
+        "website"
+      ],
+      "bigrams": [
+        "ask_multiple",
+        "multiple_question",
+        "question_one",
+        "one_conversation"
+      ]
+    },
+    {
+      "id": "49",
+      "category": "Chatbot-related questions",
+      "question": "What happens if the chatbot does not understand my question?",
+      "answer": "Try rephrasing your question using specific keywords or providing more details about the feature you are asking about.",
+      "normalizedQuestion": "what happens if the chatbot does not understand my question",
+      "tokens": [
+        "happen",
+        "chatbot",
+        "doe",
+        "not",
+        "understand",
+        "question"
+      ],
+      "answerTokens": [
+        "try",
+        "rephras",
+        "question",
+        "using",
+        "specific",
+        "keyword",
+        "provid",
+        "more",
+        "detail",
+        "feature",
+        "ask"
+      ],
+      "bigrams": [
+        "happen_chatbot",
+        "chatbot_doe",
+        "doe_not",
+        "not_understand",
+        "understand_question"
+      ]
+    },
+    {
+      "id": "50",
+      "category": "Chatbot-related questions",
+      "question": "Can this chatbot solve technical issues on the website?",
+      "answer": "The chatbot can provide troubleshooting instructions and general guidance. Issues requiring backend, database, or server modifications may need technical support.",
+      "normalizedQuestion": "can this chatbot solve technical issues on the website",
+      "tokens": [
+        "thi",
+        "chatbot",
+        "solve",
+        "technical",
+        "issue",
+        "website"
+      ],
+      "answerTokens": [
+        "chatbot",
+        "provide",
+        "troubleshoot",
+        "instruction",
+        "general",
+        "guidance",
+        "issue",
+        "requir",
+        "backend",
+        "database",
+        "server",
+        "modification",
+        "need",
+        "technical",
+        "support"
+      ],
+      "bigrams": [
+        "thi_chatbot",
+        "chatbot_solve",
+        "solve_technical",
+        "technical_issue",
+        "issue_website"
+      ]
+    }
+  ]
+}
