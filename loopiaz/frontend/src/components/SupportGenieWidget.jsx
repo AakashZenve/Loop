@@ -9,10 +9,15 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Mail,
+  RefreshCw,
   RotateCcw,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { QUICK_PROMPTS, resolveBotReply } from '../data/supportBotKnowledge';
+import { QUICK_PROMPTS } from '../data/supportBotKnowledge';
+import {
+  DEFAULT_SUPPORT_EMAIL,
+  createChatSessionController,
+} from '../data/chatSession';
 
 const DEFAULT_CATEGORIES = [
   'General Enquiries',
@@ -27,16 +32,32 @@ const DEFAULT_CATEGORIES = [
 
 const ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'txt'];
 
-function buildWelcomeMessage(currentUser) {
-  const firstName = currentUser?.name ? currentUser.name.split(' ')[0] : '';
-  return {
-    id: 'welcome',
-    sender: 'bot',
-    text: firstName
-      ? `Hi ${firstName}! I'm the Loopiaz Assistant. Ask me about portfolios, crew search, casting, plans, or switch to Support Ticket anytime.`
-      : "Hi! I'm the Loopiaz Assistant. Ask me about free portfolio pages, finding crew, casting calls, plans, or switch to Support Ticket for team help.",
-    actions: [],
-  };
+export function renderBotMessageText(msg) {
+  if (msg.kind === 'support-limit' && msg.supportEmail) {
+    const lines = String(msg.text || '').split('\n');
+    return lines.map((line, idx) => {
+      if (line.startsWith('Email: ')) {
+        const emailAddr = line.slice('Email: '.length).trim();
+        return (
+          <span key={`line-${idx}`} className="block">
+            Email:{' '}
+            <a
+              href={`mailto:${emailAddr}`}
+              className="underline font-medium text-[var(--primary-text)]"
+            >
+              {emailAddr}
+            </a>
+          </span>
+        );
+      }
+      return (
+        <span key={`line-${idx}`} className="block">
+          {line}
+        </span>
+      );
+    });
+  }
+  return msg.text;
 }
 
 /**
@@ -53,16 +74,25 @@ export default function SupportGenieWidget({
   const [phase, setPhase] = useState('closed'); // 'closed' | 'opening' | 'open' | 'closing'
   const [mode, setMode] = useState('chat'); // 'chat' | 'ticket'
   const [supportConfig, setSupportConfig] = useState({
-    supportEmail: 'supportloopiaz@zenvevet.com',
+    supportEmail: DEFAULT_SUPPORT_EMAIL,
     categories: DEFAULT_CATEGORIES,
     maxAttachmentMb: 10,
   });
 
-  // Chat Bot state
-  const [messages, setMessages] = useState(() => [buildWelcomeMessage(currentUser)]);
+  // Synchronous, race-safe chat session controller enforcing the 3-reply limit
+  const sessionRef = useRef(null);
+  if (!sessionRef.current) {
+    sessionRef.current = createChatSessionController({
+      currentUser,
+      activeTab,
+      supportEmail: DEFAULT_SUPPORT_EMAIL,
+    });
+  }
+
+  // Chat Bot UI state
+  const [messages, setMessages] = useState(() => sessionRef.current.getSnapshot().messages);
   const [chatInput, setChatInput] = useState('');
   const [botTyping, setBotTyping] = useState(false);
-  const [showTokens, setShowTokens] = useState(true);
 
   // Support Ticket state
   const [name, setName] = useState(currentUser?.name || '');
@@ -87,6 +117,14 @@ export default function SupportGenieWidget({
   const isExpanded = phase === 'opening' || phase === 'open';
 
   useEffect(() => {
+    sessionRef.current.setContext({
+      currentUser,
+      activeTab,
+      supportEmail: supportConfig.supportEmail,
+    });
+  }, [currentUser, activeTab, supportConfig.supportEmail]);
+
+  useEffect(() => {
     if (currentUser) {
       setName(currentUser.name || '');
       setEmail(currentUser.email || '');
@@ -97,14 +135,19 @@ export default function SupportGenieWidget({
     let active = true;
     api.getSupportConfig().then((cfg) => {
       if (active && cfg) {
+        const resolvedEmail =
+          typeof cfg.supportEmail === 'string' && cfg.supportEmail.trim()
+            ? cfg.supportEmail.trim()
+            : DEFAULT_SUPPORT_EMAIL;
         setSupportConfig({
-          supportEmail: cfg.supportEmail || 'supportloopiaz@zenvevet.com',
+          supportEmail: resolvedEmail,
           categories:
             Array.isArray(cfg.categories) && cfg.categories.length > 0
               ? cfg.categories
               : DEFAULT_CATEGORIES,
           maxAttachmentMb: cfg.maxAttachmentMb || 10,
         });
+        sessionRef.current.setContext({ supportEmail: resolvedEmail });
       }
     });
     return () => {
@@ -168,34 +211,28 @@ export default function SupportGenieWidget({
   }
 
   const sendBotMessage = (rawText) => {
-    const trimmed = String(rawText || '').trim();
-    if (!trimmed || botTyping) return;
+    const session = sessionRef.current;
+    session.setContext({
+      currentUser,
+      activeTab,
+    });
 
-    const userMsg = {
-      id: `u-${Date.now()}`,
-      sender: 'user',
-      text: trimmed,
-    };
-    setMessages((prev) => [...prev, userMsg]);
+    // Synchronously reserves the reply slot and blocks rapid duplicate submissions
+    const turn = session.beginUserTurn(rawText);
+    if (!turn) return;
+
+    setMessages(session.getSnapshot().messages);
     setChatInput('');
     setBotTyping(true);
 
     if (botTimerRef.current) clearTimeout(botTimerRef.current);
     botTimerRef.current = setTimeout(() => {
-      const reply = resolveBotReply(trimmed, currentUser);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `b-${Date.now()}`,
-          sender: 'bot',
-          text: reply.text,
-          actions: reply.actions || [],
-          tokenization: reply.tokenization || null,
-          sourcePrompt: trimmed,
-        },
-      ]);
+      botTimerRef.current = null;
+      const botMsg = session.completeTurn(turn);
+      if (!botMsg) return;
+      setMessages(session.getSnapshot().messages);
       setBotTyping(false);
-    }, 260);
+    }, 220);
   };
 
   const handleChatSubmit = (e) => {
@@ -204,9 +241,14 @@ export default function SupportGenieWidget({
   };
 
   const handleResetChat = () => {
-    if (botTimerRef.current) clearTimeout(botTimerRef.current);
+    if (botTimerRef.current) {
+      clearTimeout(botTimerRef.current);
+      botTimerRef.current = null;
+    }
+    const snap = sessionRef.current.clearChat(currentUser);
     setBotTyping(false);
-    setMessages([buildWelcomeMessage(currentUser)]);
+    setChatInput('');
+    setMessages(snap.messages);
   };
 
   const handleBotAction = (action, sourcePrompt) => {
@@ -221,6 +263,11 @@ export default function SupportGenieWidget({
       }
       setSubmittedTicket(null);
       setMode('ticket');
+      return;
+    }
+
+    if (action.type === 'reset') {
+      handleResetChat();
       return;
     }
 
@@ -343,6 +390,17 @@ export default function SupportGenieWidget({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
+                {mode === 'chat' && (
+                  <button
+                    type="button"
+                    onClick={handleResetChat}
+                    title="Refresh chat & reset query count"
+                    aria-label="Refresh chat"
+                    className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleOpenFullCenter}
@@ -401,22 +459,15 @@ export default function SupportGenieWidget({
                     Quick topics
                   </span>
                   <div className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setShowTokens((prev) => !prev)}
-                      className="text-[11px] font-medium text-gray-500 hover:text-[var(--primary-text)] transition-colors"
-                      title="Toggle live query tokenization breakdown"
-                    >
-                      {showTokens ? 'Tokens: On' : 'Tokens: Off'}
-                    </button>
                     {messages.length > 1 && (
                       <button
                         type="button"
                         onClick={handleResetChat}
+                        aria-label="Clear Chat"
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 hover:text-[var(--primary-text)] transition-colors"
                       >
                         <RotateCcw className="w-3 h-3" />
-                        <span>Reset</span>
+                        <span>Clear Chat</span>
                       </button>
                     )}
                   </div>
@@ -428,8 +479,9 @@ export default function SupportGenieWidget({
                     <button
                       key={prompt}
                       type="button"
+                      disabled={botTyping}
                       onClick={() => sendBotMessage(prompt)}
-                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors hover:border-[var(--primary-color)] hover:text-[var(--primary-text)]"
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors hover:border-[var(--primary-color)] hover:text-[var(--primary-text)] disabled:opacity-60"
                       style={{
                         backgroundColor: 'var(--surface-muted)',
                         borderColor: 'var(--border-color)',
@@ -451,7 +503,7 @@ export default function SupportGenieWidget({
                         className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                       >
                         <div
-                          className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                          className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                             isUser
                               ? 'text-white rounded-br-sm'
                               : 'border rounded-bl-sm'
@@ -466,45 +518,8 @@ export default function SupportGenieWidget({
                                 }
                           }
                         >
-                          {msg.text}
+                          {isUser ? msg.text : renderBotMessageText(msg)}
                         </div>
-
-                        {!isUser && showTokens && msg.tokenization && msg.tokenization.tokens?.length > 0 && (
-                          <div className="mt-1 flex flex-wrap items-center gap-1 max-w-[90%]">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                              Tokens:
-                            </span>
-                            {msg.tokenization.tokens.map((tok, idx) => {
-                              const isMatched = msg.tokenization.matchedTokens?.includes(tok);
-                              return (
-                                <span
-                                  key={`${msg.id}-tok-${idx}`}
-                                  className="px-1.5 py-0.5 rounded text-[10px] font-mono border"
-                                  style={
-                                    isMatched
-                                      ? {
-                                          backgroundColor: 'rgba(132, 204, 22, 0.14)',
-                                          borderColor: 'rgba(132, 204, 22, 0.45)',
-                                          color: 'var(--text-color)',
-                                        }
-                                      : {
-                                          backgroundColor: 'var(--surface-muted)',
-                                          borderColor: 'var(--border-color)',
-                                          color: 'var(--text-color)',
-                                        }
-                                  }
-                                >
-                                  {tok}
-                                </span>
-                              );
-                            })}
-                            {msg.tokenization.source === 'faq' && msg.tokenization.faqId && (
-                              <span className="text-[10px] font-medium text-gray-400">
-                                · FAQ #{msg.tokenization.faqId} ({msg.tokenization.confidence}%)
-                              </span>
-                            )}
-                          </div>
-                        )}
 
                         {!isUser && Array.isArray(msg.actions) && msg.actions.length > 0 && (
                           <div className="mt-1.5 flex flex-wrap gap-1.5 max-w-[90%]">
@@ -516,7 +531,11 @@ export default function SupportGenieWidget({
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold theme-btn-primary transition-all"
                               >
                                 <span>{action.label}</span>
-                                <ArrowUpRight className="w-3 h-3" />
+                                {action.type === 'reset' ? (
+                                  <RefreshCw className="w-3 h-3" />
+                                ) : (
+                                  <ArrowUpRight className="w-3 h-3" />
+                                )}
                               </button>
                             ))}
                           </div>
@@ -560,6 +579,7 @@ export default function SupportGenieWidget({
               >
                 <input
                   type="text"
+                  maxLength={300}
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Ask Loopiaz Assistant..."

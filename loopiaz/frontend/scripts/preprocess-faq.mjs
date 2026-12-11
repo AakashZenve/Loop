@@ -1,6 +1,14 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import {
+  buildAnswerTerms,
+  buildFaqDocumentTerms,
+  buildTfIdfVector,
+  computeIdfMap,
+  normalizeForExactMatch,
+} from '../src/data/nlpEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -8,62 +16,10 @@ const __dirname = path.dirname(__filename);
 const CSV_PATH = path.resolve(__dirname, '../src/data/chatbot_faq.csv');
 const OUT_JSON_PATH = path.resolve(__dirname, '../src/data/chatbot_faq.preprocessed.json');
 
-export const STOP_WORDS = new Set([
-  'a', 'an', 'the', 'is', 'are', 'am', 'was', 'were', 'be', 'been', 'being',
-  'do', 'does', 'did', 'can', 'could', 'will', 'would', 'should', 'may', 'might',
-  'i', 'me', 'my', 'you', 'your', 'we', 'our', 'it', 'its', 'this', 'that',
-  'these', 'those', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with', 'from',
-  'about', 'into', 'through', 'if', 'or', 'and', 'as', 'there', 'any', 'some',
-  'all', 'what', 'where', 'when', 'why', 'how', 'who', 'which',
-]);
+const MAX_ANSWER_LINES = 3;
+const MAX_ANSWER_CHARS = 185;
 
-export function normalizeWord(word) {
-  let w = word.toLowerCase();
-  if (w === 'site') return 'website';
-  if (w === 'signup') return 'register';
-  if (w === 'signin') return 'login';
-  if (w === 'logout') return 'logout';
-  if (w.endsWith('ly') && w.length > 4) w = w.slice(0, -2);
-  if (w.endsWith('ies') && w.length > 4) return `${w.slice(0, -3)}y`;
-  if (w.endsWith('ing') && w.length > 5) return w.slice(0, -3);
-  if (w.endsWith('ed') && w.length > 4) return w.slice(0, -2);
-  if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0, -1);
-  return w;
-}
-
-export function normalizePhrase(text) {
-  return String(text || '')
-    .toLowerCase()
-    .replace(/\blog\s+out\b/g, 'logout')
-    .replace(/\blog\s+in\b/g, 'login')
-    .replace(/\bsign\s+in\b/g, 'login')
-    .replace(/\bsign\s+up\b/g, 'register')
-    .replace(/\buser[-\s]+friendly\b/g, 'userfriendly')
-    .replace(/\b24\/7\b/g, '247');
-}
-
-export function tokenize(text) {
-  const normalized = normalizePhrase(text);
-  const rawWords = normalized.match(/[a-z0-9]+/g) || [];
-  const tokens = [];
-  for (const raw of rawWords) {
-    const norm = normalizeWord(raw);
-    if (norm && !STOP_WORDS.has(norm)) {
-      tokens.push(norm);
-    }
-  }
-  return tokens;
-}
-
-function buildBigrams(tokens) {
-  const bigrams = [];
-  for (let i = 0; i < tokens.length - 1; i += 1) {
-    bigrams.push(`${tokens[i]}_${tokens[i + 1]}`);
-  }
-  return bigrams;
-}
-
-function parseCsv(csvText) {
+export function parseCsv(csvText) {
   const rows = [];
   let row = [];
   let field = '';
@@ -107,62 +63,96 @@ function parseCsv(csvText) {
   return rows.slice(1).map((cols) => {
     const obj = {};
     headers.forEach((h, idx) => {
-      obj[h] = (cols[idx] || '').replace(/\s+/g, ' ').trim();
+      obj[h] = (cols[idx] || '').replace(/[ \t]+/g, ' ').trim();
     });
     return obj;
   });
 }
 
-function main() {
-  const rawCsv = fs.readFileSync(CSV_PATH, 'utf8');
-  const records = parseCsv(rawCsv).filter((r) => r.question && r.answer);
+export function computeCsvChecksum(csvText) {
+  return crypto
+    .createHash('sha256')
+    .update(csvText.replace(/\r\n/g, '\n'), 'utf8')
+    .digest('hex');
+}
 
-  const entries = records.map((entry) => {
-    const tokens = Array.from(new Set(tokenize(entry.question)));
-    const answerTokens = Array.from(new Set(tokenize(entry.answer)));
-    const bigrams = Array.from(new Set(buildBigrams(tokenize(entry.question))));
-    const normalizedQuestion = normalizePhrase(entry.question)
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+export function buildPreprocessedFaqPayload(rawCsv) {
+  const records = parseCsv(rawCsv).filter((r) => r.question && r.answer);
+  const checksum = computeCsvChecksum(rawCsv);
+
+  const prepared = records.map((entry) => {
+    const lineCount = entry.answer.split(/\r?\n/).filter((l) => l.trim()).length;
+    if (lineCount > MAX_ANSWER_LINES) {
+      throw new Error(
+        `FAQ #${entry.id} answer exceeds ${MAX_ANSWER_LINES} lines (${lineCount} lines).`
+      );
+    }
+    if (entry.answer.length > MAX_ANSWER_CHARS) {
+      throw new Error(
+        `FAQ #${entry.id} answer exceeds ${MAX_ANSWER_CHARS} characters (${entry.answer.length} chars) to stay concise (1-3 lines).`
+      );
+    }
+
+    const { qTokens, qBigrams, catTokens, terms: qTerms } = buildFaqDocumentTerms(
+      entry.question,
+      entry.category
+    );
+    const { aTokens, terms: aTerms } = buildAnswerTerms(entry.answer);
 
     return {
-      id: entry.id,
-      category: entry.category,
-      question: entry.question,
-      answer: entry.answer,
-      normalizedQuestion,
-      tokens,
-      answerTokens,
-      bigrams,
+      entry,
+      qTokens: Array.from(new Set(qTokens)),
+      qBigrams: Array.from(new Set(qBigrams)),
+      catTokens: Array.from(new Set(catTokens)),
+      aTokens: Array.from(new Set(aTokens)),
+      qTerms,
+      aTerms,
     };
   });
 
-  const df = new Map();
-  for (const entry of entries) {
-    for (const t of entry.tokens) {
-      df.set(t, (df.get(t) || 0) + 1);
-    }
-  }
+  // Compute smooth IDF across both question-side and answer-side documents
+  const idf = computeIdfMap(prepared.map((p) => p.qTerms));
+  const answerIdf = computeIdfMap(prepared.map((p) => p.aTerms));
+  const defaultOovIdf = Number((Math.log(Math.max(1, prepared.length) + 1) + 1.0).toFixed(4));
 
-  const n = Math.max(1, entries.length);
-  const idf = {};
-  for (const [t, count] of df.entries()) {
-    idf[t] = Number((Math.log((n + 1) / (count + 0.5)) + 0.5).toFixed(4));
-  }
+  const entries = prepared.map((p) => ({
+    id: p.entry.id,
+    category: p.entry.category,
+    question: p.entry.question,
+    answer: p.entry.answer,
+    normalizedQuestion: normalizeForExactMatch(p.entry.question),
+    tokens: p.qTokens,
+    categoryTokens: p.catTokens,
+    answerTokens: p.aTokens,
+    bigrams: p.qBigrams,
+    questionVector: buildTfIdfVector(p.qTerms, idf, defaultOovIdf),
+    answerVector: buildTfIdfVector(p.aTerms, answerIdf, defaultOovIdf),
+  }));
 
-  const output = {
+  return {
     source: 'src/data/chatbot_faq.csv',
+    sourceChecksum: checksum,
+    nlpVersion: '2.0-tfidf-cosine',
     totalEntries: entries.length,
     vocabularySize: Object.keys(idf).length,
+    defaultOovIdf,
     idf,
+    answerIdf,
     entries,
   };
+}
 
+function main() {
+  const rawCsv = fs.readFileSync(CSV_PATH, 'utf8');
+  const output = buildPreprocessedFaqPayload(rawCsv);
   fs.writeFileSync(OUT_JSON_PATH, `${JSON.stringify(output, null, 2)}\n`, 'utf8');
   console.log(
-    `Preprocessed ${entries.length} FAQ entries (vocabulary: ${output.vocabularySize} tokens) -> ${OUT_JSON_PATH}`
+    `Preprocessed ${output.totalEntries} FAQ entries (vocabulary: ${output.vocabularySize} terms, checksum: ${output.sourceChecksum.slice(0, 12)}) -> ${OUT_JSON_PATH}`
   );
 }
 
-main();
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+if (isDirectRun) {
+  main();
+}
