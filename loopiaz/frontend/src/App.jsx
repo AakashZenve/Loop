@@ -7,6 +7,7 @@ import CrewSection from './components/CrewSection';
 import CraftsCarousel from './components/CraftsCarousel';
 import FilmiazSection from './components/FilmiazSection';
 import Footer from './components/Footer';
+import SupportGenieWidget from './components/SupportGenieWidget';
 import { api, resolveMediaUrl } from './services/api';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -761,6 +762,14 @@ export default function App() {
         onClose={() => setPolicyModalKey('')}
       />
       </Suspense>
+
+      <SupportGenieWidget
+        currentUser={currentUser}
+        activeTab={activeTab}
+        onOpenSupport={handleOpenSupport}
+        onNavigate={handleFooterNavigate}
+        onOpenJoin={handleCreateFreePageAction}
+      />
 
     </div>
   );

@@ -5,7 +5,7 @@ frontend/.env
 *.env.local
 
 # Local runtime databases, private/user uploads, logs, and scratch artifacts
-data/
+backend/data/
 uploads/
 uploads-private/
 backend/uploads/
